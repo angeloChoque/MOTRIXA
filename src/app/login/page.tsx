@@ -1,12 +1,10 @@
 "use client";
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 
 function Signin() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -14,20 +12,23 @@ function Signin() {
     setError("");
 
     const formData = new FormData(event.currentTarget);
+    const email = formData.get("email");
+    const password = formData.get("password");
+
     const res = await signIn("credentials", {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      redirect: false,
+      email,
+      password,
+      redirect: true,
+      callbackUrl: "/",
     });
 
-    setIsLoading(false);
-
-    if (res?.error) setError(res.error as string);
-    if (res?.ok) return router.push("/");
+    if (res?.error) {
+      setError(res.error as string);
+      setIsLoading(false);
+    }
   };
 
   return (
-    // Mantenemos el fondo de tu proyecto (bg-zinc-950) y centrado total
     <div className="min-h-screen flex items-center justify-center p-4 bg-zinc-950">
       <form
         onSubmit={handleSubmit}
